@@ -1,69 +1,60 @@
-"""Fetch Google's organic search results with Zenrows."""
-
 import json
 import os
-import re
 from urllib.parse import urlencode
 
 import requests
 from dotenv import load_dotenv
 
-DEFAULT_QUERY = "Python pathlib documentation"
+load_dotenv()
+
 API_URL = "https://api.zenrows.com/v1/"
+DEFAULT_QUERY = "Python pathlib documentation"
 
 
 def zenrows_get(url, **options):
-    load_dotenv()
-    api_key = os.getenv("ZENROWS_API_KEY", "").strip()
-    if api_key in ("", "your-zenrows-api-key"):
-        raise RuntimeError("Set ZENROWS_API_KEY before running this script.")
-
     params = {
-        "apikey": api_key,
+        "apikey": os.environ["ZENROWS_API_KEY"],
         "url": url,
         "mode": "auto",
         **options,
     }
+
     try:
-        response = requests.get(API_URL, params=params, timeout=(10, 180), allow_redirects=False)
+        response = requests.get(
+            API_URL, params=params, timeout=180, allow_redirects=False
+        )
     except requests.RequestException:
-        # The underlying exception can include the API key in the request URL.
-        raise RuntimeError("The request did not complete.") from None
-    if not 200 <= response.status_code < 300:
-        raise RuntimeError(f"The request ended with HTTP {response.status_code}.")
+        raise RuntimeError("Zenrows request failed.") from None
+
+    if response.status_code != 200:
+        raise RuntimeError(f"Zenrows returned HTTP {response.status_code}.")
+
     return response
 
 
-def search_google(query, *, country="us", page=1):
-    query, country = query.strip(), country.lower()
-    if not query or page < 1 or not re.fullmatch(r"[a-z]{2}", country):
-        raise ValueError("Use a nonempty query, a two-letter country code, and a page of 1 or higher.")
-
-    # Google reads the query and page offset from the search URL.
-    google_params = {"q": query, "hl": "en", "gl": country}
-    if page > 1:
-        google_params["start"] = (page - 1) * 10
+def search_google(query, country="us", page=1):
+    google_params = {
+        "q": query,
+        "hl": "en",
+        "gl": country,
+        "start": (page - 1) * 10,
+    }
     url = f"https://www.google.com/search?{urlencode(google_params)}"
 
-    # Apply the same country to the proxy and request structured results.
-    fetch_params = {
-        "mode": "auto",
-        "proxy_country": country,
-        "extract": "auto",
-    }
-    response = zenrows_get(url, **fetch_params)
-    try:
-        parsed = response.json()["parsed"]
-        if isinstance(parsed["organic_results"], list):
-            return parsed  # An empty results list is valid.
-    except (ValueError, KeyError, TypeError):
-        pass
-    raise RuntimeError("Expected parsed.organic_results to be a list.")
+    response = zenrows_get(
+        url,
+        proxy_country=country,
+        extract="auto",
+    )
+
+    parsed = response.json().get("parsed")
+
+    if not isinstance(parsed, dict) or not parsed:
+        raise ValueError("No structured search results returned.")
+
+    return parsed
 
 
 if __name__ == "__main__":
-    try:
-        results = search_google(DEFAULT_QUERY)
-    except (ValueError, RuntimeError) as exc:
-        raise SystemExit(str(exc)) from None
-    print(json.dumps(results["organic_results"], ensure_ascii=False, indent=2))
+    results = search_google(DEFAULT_QUERY)
+    print(json.dumps(results, indent=2, ensure_ascii=False))
