@@ -4,17 +4,21 @@ import argparse
 import json
 import os
 import re
+from pathlib import Path
 from urllib.parse import urlencode
 
 import requests
+from dotenv import load_dotenv
 
 API_URL = "https://api.zenrows.com/v1/"
 DEFAULT_QUERY = "Python pathlib documentation"
 
 
 def zenrows_get(url, **options):
-    api_key = os.environ.get("ZENROWS_API_KEY")
-    if not api_key:
+    # Load the local .env without replacing a key already set in the shell.
+    load_dotenv(Path(__file__).with_name(".env"), interpolate=False)
+    api_key = os.environ.get("ZENROWS_API_KEY", "").strip()
+    if not api_key or api_key == "your-zenrows-api-key":
         raise RuntimeError("Set ZENROWS_API_KEY before running this script.")
 
     # Both the search and page fetch use the same endpoint and mode=auto.
