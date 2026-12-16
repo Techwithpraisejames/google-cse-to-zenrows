@@ -1,6 +1,7 @@
 """Search, resolve, and fetch one allowed publisher page as Markdown."""
 
 import argparse
+import re
 from urllib.parse import urlsplit
 
 from cse_adapter import search
@@ -10,17 +11,20 @@ from search_serp import DEFAULT_QUERY, zenrows_get
 DEFAULT_HOST = "docs.python.org"
 
 
-def fetch_markdown(url, *, allowed_host=DEFAULT_HOST):
+def fetch_markdown(url, *, allowed_host=DEFAULT_HOST, country="us"):
     allowed_host = allowed_host.strip().lower().rstrip(".")
     if not allowed_host or publisher_host(url) != allowed_host:
         raise ValueError("Use a public publisher URL on the allowed hostname.")
     if urlsplit(url).scheme != "https":
         raise ValueError("Use an HTTPS publisher URL.")
 
-    response = zenrows_get(url, response_type="markdown")
+    country = country.lower()
+    if not re.fullmatch(r"[a-z]{2}", country):
+        raise ValueError("Provide a two-letter country code.")
+    response = zenrows_get(url, proxy_country=country, response_type="markdown")
     markdown = response.text.strip()
     if not markdown:
-        raise RuntimeError("ZenRows returned an empty Markdown response.")
+        raise RuntimeError("Zenrows returned an empty Markdown response.")
     return markdown
 
 
@@ -29,14 +33,18 @@ def main():
     parser.add_argument("query", nargs="?", default=DEFAULT_QUERY)
     parser.add_argument("--host", default=DEFAULT_HOST, help="Exact publisher hostname to fetch")
     parser.add_argument("--country", default="us")
+    parser.add_argument("--url", help="Fetch an already-resolved URL instead of searching")
     args = parser.parse_args()
     allowed_host = args.host.strip().lower().rstrip(".")
     try:
+        if args.url:
+            print(fetch_markdown(args.url, allowed_host=allowed_host, country=args.country))
+            return
         response = search(args.query, num=10, country=args.country)
         for item in response["items"]:
             link = item["link"]
             if publisher_host(link) == allowed_host and urlsplit(link).scheme == "https":
-                markdown = fetch_markdown(link, allowed_host=allowed_host)
+                markdown = fetch_markdown(link, allowed_host=allowed_host, country=args.country)
                 print(f"Source: {link}\n")
                 print(markdown)
                 return
