@@ -3,7 +3,6 @@
 import json
 import os
 import re
-from pathlib import Path
 from urllib.parse import urlencode
 
 import requests
@@ -14,8 +13,7 @@ API_URL = "https://api.zenrows.com/v1/"
 
 
 def zenrows_get(url, **options):
-    # Read the repo's .env without overriding a key set in the shell.
-    load_dotenv(Path(__file__).with_name(".env"), interpolate=False)
+    load_dotenv()
     api_key = os.getenv("ZENROWS_API_KEY", "").strip()
     if api_key in ("", "your-zenrows-api-key"):
         raise RuntimeError("Set ZENROWS_API_KEY before running this script.")
