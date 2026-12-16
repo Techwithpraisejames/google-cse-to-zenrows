@@ -1,4 +1,4 @@
-"""Return ZenRows organic results as the items list used by a CSE caller."""
+"""Return Zenrows organic results as the items list used by a CSE caller."""
 
 import argparse
 import sys
