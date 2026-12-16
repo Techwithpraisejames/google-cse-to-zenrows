@@ -76,7 +76,7 @@ Open `.env` and replace the placeholder with your Zenrows API key:
 ZENROWS_API_KEY=your-zenrows-api-key
 ```
 
-The Python scripts load the file using `python-dotenv`. If you already have `ZENROWS_API_KEY` set in your shell, that value takes precedence. Keep the real key out of Git and screenshots.
+The Python scripts load the API key from `.env` using `python-dotenv`.
 
 ## Project structure
 
@@ -159,41 +159,7 @@ Output shortened for brevity. Google search results and redirect resolution can 
 
 ## Using Zenrows MCP
 
-To run the search and page retrieval operations from an AI assistant, connect the [Zenrows MCP server](https://docs.zenrows.com/mcp/overview). The local server uses the `@zenrows/mcp` package.
-
-For GitHub Copilot in VS Code, add the following server entry to your personal Copilot configuration (`~/.copilot/mcp-config.json`), preserving any existing servers:
-
-```json
-{
-  "mcpServers": {
-    "zenrows": {
-      "type": "stdio",
-      "command": "npx",
-      "args": ["-y", "@zenrows/mcp"],
-      "env": {
-        "ZENROWS_AUTO_SIGNUP": "false"
-      },
-      "tools": ["*"]
-    }
-  }
-}
-```
-
-The local server inherits the API key from the process environment. Before launching VS Code, export the key from the project's `.env` file in your terminal. On Windows PowerShell, with the virtual environment activated:
-
-```powershell
-$env:ZENROWS_API_KEY = & python -c "from dotenv import dotenv_values; print(dotenv_values('.env')['ZENROWS_API_KEY'])"
-code .
-```
-
-On macOS or Linux:
-
-```bash
-export ZENROWS_API_KEY="$(python -c "from dotenv import dotenv_values; print(dotenv_values('.env')['ZENROWS_API_KEY'])")"
-code .
-```
-
-Close any existing VS Code windows before launching it from the terminal so the new process receives the environment variable. Do not put the key directly in the MCP configuration.
+Connect the [Zenrows MCP server](https://docs.zenrows.com/mcp/overview) to your MCP-compatible client. The following prompts were tested using GitHub Copilot in VS Code.
 
 In Copilot Chat, ask the Zenrows MCP server to extract the Google results:
 
