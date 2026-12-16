@@ -15,7 +15,7 @@ DEFAULT_QUERY = "Python pathlib documentation"
 def zenrows_get(url, **options):
     api_key = os.environ.get("ZENROWS_API_KEY")
     if not api_key:
-        raise RuntimeError("Set ZENROWS_API_KEY before running this example.")
+        raise RuntimeError("Set ZENROWS_API_KEY.")
 
     try:
         response = requests.get(
