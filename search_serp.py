@@ -1,0 +1,79 @@
+"""Search Google with ZenRows. Install requests and set ZENROWS_API_KEY."""
+
+import argparse
+import json
+import os
+import re
+from urllib.parse import urlencode
+
+import requests
+
+API_URL = "https://api.zenrows.com/v1/"
+DEFAULT_QUERY = "Python pathlib documentation"
+
+
+def zenrows_get(url, **options):
+    api_key = os.environ.get("ZENROWS_API_KEY")
+    if not api_key:
+        raise RuntimeError("Set ZENROWS_API_KEY before running this example.")
+
+    try:
+        response = requests.get(
+            API_URL,
+            params={"apikey": api_key, "url": url, "mode": "auto", **options},
+            timeout=(10, 180),
+            allow_redirects=False,
+        )
+    except requests.RequestException:
+        # Requests exceptions can include the URL containing the API key.
+        raise RuntimeError("Could not connect to ZenRows or the request timed out.") from None
+
+    if not 200 <= response.status_code < 300:
+        raise RuntimeError(f"ZenRows returned HTTP {response.status_code}.")
+    return response
+
+
+def search_google(query, *, country="us", page=1):
+    query = query.strip()
+    country = country.lower()
+    if not query:
+        raise ValueError("Provide a nonempty search query.")
+    if not re.fullmatch(r"[a-z]{2}", country):
+        raise ValueError("Provide a two-letter country code.")
+    if page < 1:
+        raise ValueError("Page must be at least 1.")
+
+    params = {"q": query, "hl": "en", "gl": country}
+    if page > 1:
+        params["start"] = (page - 1) * 10
+    google_url = f"https://www.google.com/search?{urlencode(params)}"
+
+    response = zenrows_get(google_url, extract="auto", proxy_country=country)
+    try:
+        payload = response.json()
+    except ValueError:
+        raise RuntimeError("ZenRows did not return JSON for this search.") from None
+
+    parsed = payload.get("parsed") if isinstance(payload, dict) else None
+    if not isinstance(parsed, dict) or not parsed:
+        raise RuntimeError("ZenRows returned an empty or missing parsed object.")
+    if not isinstance(parsed.get("organic_results"), list):
+        raise RuntimeError("ZenRows did not return an organic_results list.")
+    return parsed
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("query", nargs="?", default=DEFAULT_QUERY)
+    parser.add_argument("--country", default="us")
+    parser.add_argument("--page", type=int, default=1)
+    args = parser.parse_args()
+    try:
+        parsed = search_google(args.query, country=args.country, page=args.page)
+    except (ValueError, RuntimeError) as exc:
+        parser.exit(1, f"{exc}\n")
+    print(json.dumps(parsed["organic_results"], ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()
