@@ -55,7 +55,12 @@ def search_google(query, *, country="us", page=1):
     google_url = f"https://www.google.com/search?{urlencode(params)}"
 
     # Match the proxy country to gl and ask Extract for structured results.
-    response = zenrows_get(google_url, extract="auto", proxy_country=country)
+    fetch_params = {
+        "mode": "auto",
+        "proxy_country": country,
+        "extract": "auto",
+    }
+    response = zenrows_get(google_url, **fetch_params)
     try:
         payload = response.json()
     except ValueError:
