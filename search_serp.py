@@ -25,7 +25,12 @@ def zenrows_get(url, **options):
     try:
         response = requests.get(
             API_URL,
-            params={"apikey": api_key, "url": url, "mode": "auto", **options},
+            params={
+                "apikey": api_key,
+                "url": url,
+                "mode": "auto",
+                **options,
+            },
             timeout=(10, 180),
             allow_redirects=False,
         )
