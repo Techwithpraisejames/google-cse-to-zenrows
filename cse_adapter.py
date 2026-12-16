@@ -15,9 +15,10 @@ def cse_list(q, num=10, start=1, siteSearch=None, *, country="us"):
     page = (start - 1) // 10 + 1
     results = search_google(q, country=country, page=page)
 
+    web_results = results.get("organic_results") or results.get("web_results") or []
     items = []
 
-    for result in results.get("organic_results") or []:
+    for result in web_results:
         link = resolve_link(result.get("url"))
 
         if not link or not result.get("title"):
