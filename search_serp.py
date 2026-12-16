@@ -1,4 +1,4 @@
-"""Search Google with ZenRows. Install requests and set ZENROWS_API_KEY."""
+"""Search Google with Zenrows. Install requests and set ZENROWS_API_KEY."""
 
 import argparse
 import json
@@ -26,10 +26,10 @@ def zenrows_get(url, **options):
         )
     except requests.RequestException:
         # Requests exceptions can include the URL containing the API key.
-        raise RuntimeError("Could not connect to ZenRows or the request timed out.") from None
+        raise RuntimeError("Could not connect to Zenrows or the request timed out.") from None
 
     if not 200 <= response.status_code < 300:
-        raise RuntimeError(f"ZenRows returned HTTP {response.status_code}.")
+        raise RuntimeError(f"Zenrows returned HTTP {response.status_code}.")
     return response
 
 
@@ -52,13 +52,13 @@ def search_google(query, *, country="us", page=1):
     try:
         payload = response.json()
     except ValueError:
-        raise RuntimeError("ZenRows did not return JSON for this search.") from None
+        raise RuntimeError("Zenrows did not return JSON for this search.") from None
 
     parsed = payload.get("parsed") if isinstance(payload, dict) else None
     if not isinstance(parsed, dict) or not parsed:
-        raise RuntimeError("ZenRows returned an empty or missing parsed object.")
+        raise RuntimeError("Zenrows returned an empty or missing parsed object.")
     if not isinstance(parsed.get("organic_results"), list):
-        raise RuntimeError("ZenRows did not return an organic_results list.")
+        raise RuntimeError("Zenrows did not return an organic_results list.")
     return parsed
 
 
