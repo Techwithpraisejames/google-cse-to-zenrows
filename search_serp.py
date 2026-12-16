@@ -17,6 +17,7 @@ def zenrows_get(url, **options):
     if not api_key:
         raise RuntimeError("Set ZENROWS_API_KEY before running this script.")
 
+    # Both the search and page fetch use the same endpoint and mode=auto.
     try:
         response = requests.get(
             API_URL,
@@ -26,10 +27,10 @@ def zenrows_get(url, **options):
         )
     except requests.RequestException:
         # Requests exceptions can include the URL containing the API key.
-        raise RuntimeError("Could not connect to Zenrows or the request timed out.") from None
+        raise RuntimeError("The request did not complete. Check your connection or try again.") from None
 
     if not 200 <= response.status_code < 300:
-        raise RuntimeError(f"Zenrows returned HTTP {response.status_code}.")
+        raise RuntimeError(f"The request ended with HTTP {response.status_code}.")
     return response
 
 
@@ -43,22 +44,25 @@ def search_google(query, *, country="us", page=1):
     if page < 1:
         raise ValueError("Page must be at least 1.")
 
+    # Query, language, country, and pagination belong in the Google URL.
     params = {"q": query, "hl": "en", "gl": country}
     if page > 1:
         params["start"] = (page - 1) * 10
     google_url = f"https://www.google.com/search?{urlencode(params)}"
 
+    # Match the proxy country to gl and ask Extract for structured results.
     response = zenrows_get(google_url, extract="auto", proxy_country=country)
     try:
         payload = response.json()
     except ValueError:
-        raise RuntimeError("Zenrows did not return JSON for this search.") from None
+        raise RuntimeError("Expected a JSON search response.") from None
 
+    # Extract puts the structured data under parsed. An empty list is valid.
     parsed = payload.get("parsed") if isinstance(payload, dict) else None
     if not isinstance(parsed, dict) or not parsed:
-        raise RuntimeError("Zenrows returned an empty or missing parsed object.")
+        raise RuntimeError("Expected a nonempty parsed object in the search response.")
     if not isinstance(parsed.get("organic_results"), list):
-        raise RuntimeError("Zenrows did not return an organic_results list.")
+        raise RuntimeError("Expected an organic_results list under parsed.")
     return parsed
 
 

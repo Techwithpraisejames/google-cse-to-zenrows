@@ -48,6 +48,7 @@ def publisher_host(url):
 
 def resolve_link(raw_url):
     """Return a publisher URL, or None when the link cannot be resolved."""
+    # A direct publisher link can pass through without an HTTP request.
     if publisher_host(raw_url):
         return raw_url
     if not isinstance(raw_url, str) or "\\" in raw_url:
@@ -55,6 +56,7 @@ def resolve_link(raw_url):
     if any(ch.isspace() or ord(ch) < 32 for ch in raw_url):
         return None
 
+    # Attach the Google origin to relative links without decoding the token.
     candidate = urljoin(GOOGLE_ORIGIN, raw_url) if raw_url.startswith("/goto?") else raw_url
     try:
         parts = urlsplit(candidate)
@@ -69,6 +71,7 @@ def resolve_link(raw_url):
     except ValueError:
         return None
 
+    # Read the Location header without opening the publisher page.
     try:
         with requests.get(
             candidate, allow_redirects=False, timeout=(5, 20), stream=True

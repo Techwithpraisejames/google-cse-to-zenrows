@@ -12,6 +12,7 @@ def to_cse_items(organic_results, *, num=3):
         raise ValueError("num must be between 1 and 10.")
 
     items = []
+    # Walk the organic results in order, keeping up to num usable links.
     for result in organic_results:
         if not isinstance(result, dict):
             continue
@@ -25,6 +26,7 @@ def to_cse_items(organic_results, *, num=3):
             continue
 
         snippet = result.get("snippet")
+        # Keep the field names the original Google caller already reads.
         items.append({
             "title": title,
             "snippet": snippet if isinstance(snippet, str) else "",
@@ -41,6 +43,7 @@ def search(query, *, num=3, start=1, country="us"):
         raise ValueError("num must be between 1 and 10.")
     if not 1 <= start <= 91 or (start - 1) % 10:
         raise ValueError("This example supports page-aligned starts: 1, 11, ..., 91.")
+    # CSE starts at 1 and 11; those map to Google results pages 1 and 2.
     page = (start - 1) // 10 + 1
     parsed = search_google(query, country=country, page=page)
     return to_cse_items(parsed["organic_results"], num=num)
