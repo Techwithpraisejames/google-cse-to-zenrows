@@ -1,4 +1,4 @@
-"""Resolve a Google /goto link without following the publisher redirect."""
+"""Try one Google /goto redirect; this is not a Zenrows API feature."""
 
 import argparse
 import ipaddress
