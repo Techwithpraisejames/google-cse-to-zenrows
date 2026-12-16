@@ -37,8 +37,10 @@ def search_google(query, country="us", page=1):
         "q": query,
         "hl": "en",
         "gl": country,
-        "start": (page - 1) * 10,
     }
+    if page > 1:
+        google_params["start"] = (page - 1) * 10
+
     url = f"https://www.google.com/search?{urlencode(google_params)}"
 
     response = zenrows_get(
