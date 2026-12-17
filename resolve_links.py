@@ -41,6 +41,7 @@ def resolve_link(url, country="us"):
 
     parts = urlsplit(url)
 
+    # return direct links without an extra Fetch request
     if parts.hostname not in GOOGLE_HOSTS or parts.path != "/goto":
         return url
 
@@ -48,6 +49,7 @@ def resolve_link(url, country="us"):
         return None
 
     try:
+        # follow the redirect through Fetch, not the local HTTP client
         response = zenrows_get(url, proxy_country=country)
         destination = response.headers.get("Zr-Final-Url")
         if is_publisher_url(destination):
