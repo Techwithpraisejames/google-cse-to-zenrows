@@ -155,7 +155,7 @@ Quantum Repository
 ## Understanding the Pathlib Module in Python
 ```
 
-Output shortened for brevity. Google search results and redirect resolution can vary between requests. In a December 17, 2026 test, Fetch resolved six of seven Google redirects. The updated adapter returned all three requested results in a subsequent run. Unresolved links are skipped.
+Output shortened for brevity. Google search results and redirect resolution can vary between requests. In a December 17, 2026 test, Fetch resolved all seven Google redirects with up to two attempts per URL. The adapter returned all three requested results in a separate run. Unresolved links are skipped.
 
 ## Using Zenrows MCP
 
