@@ -155,7 +155,7 @@ Quantum Repository
 ## Understanding the Pathlib Module in Python
 ```
 
-Output shortened for brevity. Google search results and redirect resolution can vary between requests. With the original direct-only resolver, one run resolved one of seven links; another successfully resolved and fetched three pages. The updated resolver uses Fetch's `Zr-Final-Url` header to resolve Google redirects.
+Output shortened for brevity. Google search results and redirect resolution can vary between requests. In a December 17, 2026 test, Fetch resolved six of seven Google redirects. The updated adapter returned all three requested results in a subsequent run. Unresolved links are skipped.
 
 ## Using Zenrows MCP
 
