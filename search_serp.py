@@ -48,6 +48,7 @@ def search_google(query, country="us", page=1):
 
     url = f"https://www.google.com/search?{urlencode(google_params)}"
 
+    # match the proxy location to the Google search market
     response = zenrows_get(
         url,
         proxy_country=country,
