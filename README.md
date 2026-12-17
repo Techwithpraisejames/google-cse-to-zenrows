@@ -1,6 +1,6 @@
 # Google Custom Search API Alternatives
 
-Python examples that demonstrate how to migrate an application from Google Custom Search JSON API to live Google search results using [Zenrows Fetch](https://www.zenrows.com/products/fetch) and [Extract](https://docs.zenrows.com/extract/introduction). The adapter preserves the `items` structure consumed by the original application, and the final example retrieves the pages behind the search results as Markdown.
+Python scripts that demonstrate how to migrate an application from Google Custom Search JSON API to live Google search results using [Zenrows Fetch](https://www.zenrows.com/products/fetch) and [Extract](https://docs.zenrows.com/extract/introduction). The adapter preserves the `items` structure consumed by the original application, and the final example retrieves the pages behind the search results as Markdown.
 
 Companion code for the Zenrows article [Google Custom Search API Alternatives](https://www.zenrows.com/blog/google-custom-search-api-alternatives).
 
