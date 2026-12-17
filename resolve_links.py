@@ -49,7 +49,7 @@ def resolve_link(url, country="us"):
         return None
 
     try:
-        # follow the redirect through Fetch, not the local HTTP client
+        # follow the redirect through Fetch
         response = zenrows_get(url, proxy_country=country)
         destination = response.headers.get("Zr-Final-Url")
         if is_publisher_url(destination):
