@@ -27,7 +27,12 @@ def zenrows_get(url, **options):
         raise RuntimeError("Zenrows request failed.") from None
 
     if response.status_code != 200:
-        raise RuntimeError(f"Zenrows returned HTTP {response.status_code}.")
+        try:
+            code = response.json().get("code", "unknown")
+        except (ValueError, AttributeError):
+            code = "unknown"
+
+        raise RuntimeError(f"Zenrows returned HTTP {response.status_code} ({code}).")
 
     return response
 
