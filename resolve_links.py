@@ -1,7 +1,5 @@
 from urllib.parse import urlsplit
 
-import requests
-
 from search_serp import zenrows_get
 
 GOOGLE_HOSTS = {"google.com", "www.google.com"}
@@ -48,17 +46,6 @@ def resolve_link(url, country="us"):
 
     if parts.scheme != "https" or parts.netloc not in GOOGLE_HOSTS:
         return None
-
-    try:
-        with requests.get(
-            url, allow_redirects=False, timeout=15, stream=True
-        ) as response:
-            destination = response.headers.get("Location")
-
-            if response.is_redirect and is_publisher_url(destination):
-                return destination
-    except requests.RequestException:
-        pass
 
     try:
         response = zenrows_get(url, proxy_country=country)
