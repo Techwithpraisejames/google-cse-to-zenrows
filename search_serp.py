@@ -24,7 +24,7 @@ def zenrows_get(url, **options):
             API_URL, params=params, timeout=180, allow_redirects=False
         )
     except requests.RequestException:
-        raise RuntimeError("Zenrows request failed.") from None
+        raise RuntimeError("Unable to complete the HTTP request.") from None
 
     if response.status_code != 200:
         try:
