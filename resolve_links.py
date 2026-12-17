@@ -2,6 +2,8 @@ from urllib.parse import urlsplit
 
 import requests
 
+from search_serp import zenrows_get
+
 GOOGLE_HOSTS = {"google.com", "www.google.com"}
 
 
@@ -21,7 +23,15 @@ def is_web_url(url):
         return False
 
 
-def resolve_link(url):
+def is_publisher_url(url):
+    if not is_web_url(url):
+        return False
+
+    host = urlsplit(url).hostname
+    return host not in GOOGLE_HOSTS | {"consent.google.com", "accounts.google.com"}
+
+
+def resolve_link(url, country="us"):
     if not isinstance(url, str):
         return None
 
@@ -45,13 +55,17 @@ def resolve_link(url):
         ) as response:
             destination = response.headers.get("Location")
 
-            if response.is_redirect and is_web_url(destination):
-                target = urlsplit(destination)
-                if target.hostname in GOOGLE_HOSTS and target.path == "/goto":
-                    return None
-
+            if response.is_redirect and is_publisher_url(destination):
                 return destination
     except requests.RequestException:
+        pass
+
+    try:
+        response = zenrows_get(url, proxy_country=country)
+        destination = response.headers.get("Zr-Final-Url")
+        if is_publisher_url(destination):
+            return destination
+    except RuntimeError:
         pass
 
     return None
@@ -62,4 +76,6 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser()
     parser.add_argument("url")
-    print(resolve_link(parser.parse_args().url))
+    parser.add_argument("--country", default="us")
+    args = parser.parse_args()
+    print(resolve_link(args.url, country=args.country))
