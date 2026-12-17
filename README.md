@@ -2,7 +2,7 @@
 
 Python examples that demonstrate how to migrate an application from Google Custom Search JSON API to live Google search results using [Zenrows Fetch](https://www.zenrows.com/products/fetch) and [Extract](https://docs.zenrows.com/extract/introduction). The adapter preserves the `items` structure consumed by the original application, and the final example retrieves the pages behind the search results as Markdown.
 
-Companion code for the Zenrows article **Google Custom Search API Alternatives**.
+Companion code for the Zenrows article [Google Custom Search API Alternatives](https://www.zenrows.com/blog/google-custom-search-api-alternatives).
 
 ## Features
 
@@ -107,7 +107,7 @@ cse_adapter.py: map usable results to the CSE items format
 fetch_pages.py: fetch the pages as Markdown
 ```
 
-The adapter reads either `organic_results` or `web_results`, both observed or documented response groups. It skips entries without a title or a resolved URL. The original application can continue reading `response["items"]` and the three result fields it already uses.
+The adapter reads either `organic_results` or `web_results`. It skips entries without a title or a resolved URL. The original application can continue reading `response["items"]` and the three result fields it already uses.
 
 ## Running the project
 
@@ -137,7 +137,7 @@ python fetch_pages.py
 
 ## Output
 
-In the December 16, 2026 test, the search script returned seven web results for `Python pathlib documentation`. The adapter printed the following resolved result:
+For the query `Python pathlib documentation`, the adapter returns results in the following format:
 
 ```text
 Python Guide | Quantum Repository
@@ -145,7 +145,7 @@ Explore advanced features of the pathlib module tailored for Linux environments,
 https://www.slash-root.com/code/path.html
 ```
 
-The page retrieval script then successfully returned Markdown from three publisher pages in a later run. Each page is preceded by its source URL.
+The page retrieval script returns each source URL followed by its Markdown content:
 
 ```text
 Source: https://www.slash-root.com/code/path.html
@@ -155,21 +155,19 @@ Quantum Repository
 ## Understanding the Pathlib Module in Python
 ```
 
-Output shortened for brevity. Google search results and redirect resolution can vary between requests. In a December 17, 2026 test, Fetch resolved all seven Google redirects with up to two attempts per URL. The adapter returned all three requested results in a separate run. Unresolved links are skipped.
+Output shortened for brevity. Search results vary by query and location.
 
 ## Using Zenrows MCP
 
-Connect the [Zenrows MCP server](https://docs.zenrows.com/mcp/overview) to your MCP-compatible client. The following prompts were tested using GitHub Copilot in VS Code.
+Connect the [Zenrows MCP server](https://docs.zenrows.com/mcp/overview) to your MCP-compatible client. The following examples use GitHub Copilot in VS Code.
 
 In Copilot Chat, ask the Zenrows MCP server to extract the Google results:
 
 > Use only the Zenrows MCP extract tool to retrieve Google search results for https://www.google.com/search?q=Python+pathlib+documentation&hl=en&gl=us. Use automatic extraction and US geolocation. Return the first three web results as JSON, including their titles, snippets, and original URLs. If the tool fails, report the error without falling back to other tools or guessing destination URLs.
 
-The test returned three records with Google `/goto` URLs. For page retrieval, use a verified publisher URL:
+For page retrieval, use a resolved publisher URL:
 
 > Use only the Zenrows MCP scrape tool to retrieve https://www.slash-root.com/code/path.html as Markdown. Return the page content. If the tool fails, report the error without using alternative tools.
-
-Both operations were successfully tested in VS Code with GitHub Copilot on December 16, 2026.
 
 ## Adapter scope
 
@@ -182,10 +180,6 @@ Both operations were successfully tested in VS Code with GitHub Copilot on Decem
 - python-dotenv
 - Zenrows Fetch, Extract, and MCP
 - GitHub Copilot (optional MCP example)
-
-## Related article
-
-Google Custom Search API Alternatives (Zenrows)
 
 ## License
 
