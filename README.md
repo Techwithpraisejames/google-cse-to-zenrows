@@ -8,7 +8,7 @@ Companion code for the Zenrows article **Google Custom Search API Alternatives**
 
 - Retrieves structured Google search results with `mode=auto`, `extract=auto`, and a US proxy by default.
 - Maps the returned web results to the original application's `title`, `snippet`, and `link` fields.
-- Resolves Google `/goto` redirects by reading the HTTP `Location` header without following the redirect.
+- Resolves Google `/goto` redirects using the HTTP `Location` header, with Zenrows Fetch as a fallback when the direct request does not return a publisher URL.
 - Supports page-aligned search offsets and basic site filtering in the CSE adapter.
 - Retrieves Markdown content for up to three resolved search results.
 - Demonstrates the same search and page retrieval operations through Zenrows MCP in GitHub Copilot.
@@ -155,7 +155,7 @@ Quantum Repository
 ## Understanding the Pathlib Module in Python
 ```
 
-Output shortened for brevity. Google search results and redirect resolution can vary between requests. In one run, only one of seven redirects resolved; another run successfully resolved and fetched three pages.
+Output shortened for brevity. Google search results and redirect resolution can vary between requests. With the original direct-only resolver, one run resolved one of seven links; another successfully resolved and fetched three pages. The updated resolver uses Fetch's `Zr-Final-Url` header when the direct request does not reveal a publisher URL.
 
 ## Using Zenrows MCP
 
@@ -173,7 +173,7 @@ Both operations were successfully tested in VS Code with GitHub Copilot on Decem
 
 ## Adapter scope
 
-`cse_list(q, num=10, start=1, siteSearch=None)` supports up to ten returned items per call, page-aligned offsets (1, 11, ..., 91), and site inclusion through Google's `site:` operator. The adapter does not reproduce all Custom Search JSON API parameters, engine configuration, or response metadata. Unresolved URLs can reduce the number of items returned.
+`cse_list(q, num=10, start=1, siteSearch=None)` supports up to ten returned items per call, page-aligned offsets (1, 11, ..., 91), and site inclusion through Google's `site:` operator. The adapter does not reproduce all Custom Search JSON API parameters, engine configuration, or response metadata. Unresolved URLs can reduce the number of items returned. Fetch fallback requests consume credits for successful retrievals.
 
 ## Technologies
 
