@@ -12,9 +12,11 @@ def cse_list(q, num=10, start=1, siteSearch=None, *, country="us"):
     if siteSearch:
         q = f"{q} site:{siteSearch}"
 
+    # convert the one-based result index to a page number
     page = (start - 1) // 10 + 1
     results = search_google(q, country=country, page=page)
 
+    # handle both result group names returned by Extract
     web_results = results.get("organic_results") or results.get("web_results") or []
     items = []
 
