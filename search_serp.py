@@ -65,4 +65,4 @@ def search_google(query, country="us", page=1):
 
 if __name__ == "__main__":
     results = search_google(DEFAULT_QUERY)
-    print(json.dumps(results, indent=2, ensure_ascii=False))
+    print(json.dumps(results, indent=2))
